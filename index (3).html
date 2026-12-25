@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17131d">
+  <title>Movie Night — приглашение для Анжелики</title>
+  <style>
+    :root{--gold:#e8c98f;--cream:#f8f0e2;--muted:#c9bdc9;--panel:#211b28;--line:#57465a}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;padding:28px 16px;display:grid;place-items:center;
+      color:var(--cream);font-family:Georgia,'Times New Roman',serif;
+      background:radial-gradient(ellipse at 50% 0%,#49364d 0%,#241c2b 45%,#111018 100%)}
+    .card{width:min(100%,520px);padding:clamp(24px,6vw,42px);border:1px solid #806747;
+      border-radius:24px;background:linear-gradient(155deg,#29212eeb,#17141deb);
+      box-shadow:0 24px 80px #0009;text-align:center;position:relative;overflow:hidden}
+    .eyebrow{font:600 11px/1.5 Arial,sans-serif;letter-spacing:.28em;color:var(--gold)}
+    .reel{font-size:36px;margin:18px 0 8px}
+    h1{font-size:clamp(34px,8vw,48px);font-weight:400;line-height:1.05;margin:8px 0 14px;color:var(--gold)}
+    .intro{font-size:18px;line-height:1.65;color:#eee3d7;margin:0 auto 24px;max-width:390px}
+    .rule{height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:24px 0}
+    h2{font-size:21px;font-weight:400;margin:0 0 16px}
+    .choices{display:grid;gap:12px}
+    button{font:700 13px/1.4 Arial,sans-serif;letter-spacing:.07em;border:1px solid transparent;
+      border-radius:12px;padding:16px 14px;cursor:pointer;transition:transform .15s,filter .15s}
+    button:active{transform:scale(.985)}
+    .yes{background:linear-gradient(135deg,#d9b879,#a77b43);color:#21170f}
+    .think{background:#332a3a;color:#f5e9d8;border-color:#76617b}
+    button[aria-pressed="true"]{outline:2px solid #fff;outline-offset:3px}
+    label{display:block;text-align:left;color:var(--gold);font:600 12px Arial,sans-serif;letter-spacing:.08em;margin:0 0 9px}
+    textarea{width:100%;min-height:112px;resize:vertical;border:1px solid var(--line);border-radius:12px;
+      padding:14px;background:#17141d;color:#fff;font:15px/1.5 Arial,sans-serif;outline:none}
+    textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #e8c98f20}
+    textarea::placeholder{color:#948a99}
+    .send{width:100%;margin-top:14px;background:#76538c;color:white}
+    .send:disabled{opacity:.45;cursor:not-allowed}
+    .hint{font:12px/1.5 Arial,sans-serif;color:var(--muted);margin:12px 0 0}
+    .footer{font:10px Arial,sans-serif;letter-spacing:.18em;color:#a99aaa;margin-top:28px}
+    #status{min-height:24px;margin-top:16px;color:var(--gold);font:14px/1.5 Arial,sans-serif}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="eyebrow">A PRIVATE INVITATION</div>
+    <div class="reel" aria-hidden="true">🎬 🍿</div>
+    <h1>Вечер кино</h1>
+    <p class="intro">Анжелика, не хочешь провести один уютный вечер за просмотром хорошего фильма?</p>
+    <p class="intro">Фильм выберем вместе, а попкорн и хорошее настроение обеспечены.</p>
+
+    <div class="rule"></div>
+    <h2>Анжелика, ты согласна?</h2>
+    <div class="choices">
+      <button class="yes" id="yes" type="button" aria-pressed="false">ДА, С УДОВОЛЬСТВИЕМ!</button>
+      <button class="think" id="think" type="button" aria-pressed="false">Я ПОДУМАЮ</button>
+    </div>
+
+    <div class="rule"></div>
+    <label for="comment">ХОЧЕШЬ ЧТО-НИБУДЬ ДОБАВИТЬ?</label>
+    <textarea id="comment" placeholder="Напиши своё сообщение здесь..."></textarea>
+    <button class="send" id="send" type="button" disabled>ОТПРАВИТЬ ОТВЕТ В TELEGRAM</button>
+    <p class="hint">Telegram откроется с подготовленным сообщением. Нажми «Отправить» в самом Telegram, чтобы ответ дошёл.</p>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div class="footer">DIRECTED BY N.D. • MOVIE NIGHT</div>
+  </main>
+
+  <script>
+    const yesButton = document.getElementById('yes');
+    const thinkButton = document.getElementById('think');
+    const sendButton = document.getElementById('send');
+    const comment = document.getElementById('comment');
+    const status = document.getElementById('status');
+    let choice = '';
+
+    function choose(value) {
+      choice = value;
+      yesButton.setAttribute('aria-pressed', String(value === 'yes'));
+      thinkButton.setAttribute('aria-pressed', String(value === 'think'));
+      sendButton.disabled = false;
+      status.textContent = value === 'yes'
+        ? 'Здорово! Осталось отправить ответ 😊'
+        : 'Спасибо за честный ответ. Можно добавить сообщение.';
+    }
+
+    yesButton.addEventListener('click', () => choose('yes'));
+    thinkButton.addEventListener('click', () => choose('think'));
+
+    sendButton.addEventListener('click', () => {
+      if (!choice) return;
+      const reply = choice === 'yes'
+        ? 'Анжелика: Да, с удовольствием! 🎬'
+        : 'Анжелика: Я подумаю. 💭';
+      const note = comment.value.trim();
+      const message = reply + (note ? '\\nМоё сообщение: ' + note : '');
+      const url = 'https://t.me/msNatsu?text=' + encodeURIComponent(message);
+      window.location.href = url;
+    });
+  </script>
+</body>
+</html>
